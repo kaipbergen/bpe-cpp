@@ -1,0 +1,5 @@
+build/
+*.model
+*.o
+*.obj
+.DS_Store
