@@ -1,5 +1,7 @@
 # bpe-cpp
 
+[![CI](https://github.com/kaipbergen/bpe-cpp/actions/workflows/ci.yml/badge.svg)](https://github.com/kaipbergen/bpe-cpp/actions/workflows/ci.yml)
+
 A small, dependency-free C++ implementation of byte-level byte-pair encoding
 (BPE) — the subword tokenization algorithm behind GPT-2/GPT-3/GPT-4 style
 language models. Header-only library plus a CLI for training, encoding, and

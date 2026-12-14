@@ -1,5 +1,35 @@
 # Devlog
 
+## 2026-12-14
+
+- Added a GitHub Actions workflow (`.github/workflows/ci.yml`) that
+  configures, builds, and runs `ctest` on every push/PR to `main`, on
+  both `ubuntu-latest` and `macos-latest`. Closes the "add CI" item from
+  the previous session's TODO list.
+- Added a CI status badge to the README.
+- Verified locally: fresh `cmake` configure + build + `ctest` all pass
+  before committing (5/5 tests green).
+
+### TODO (next sessions)
+
+- [ ] GPT-2 style regex pre-splitting before BPE (currently merges can cross
+  word boundaries, unlike real tokenizers) — add a `--no-split` flag to keep
+  the current raw-byte mode for comparison.
+- [ ] Special tokens support (e.g. reserve ids for `<|endoftext|>`) in both
+  train/encode/decode and the save/load format.
+- [ ] Benchmark: vocab size vs. compression ratio (bytes/token) vs. train
+  time, on a few different corpora sizes; record results in README or a
+  `benchmarks/` doc.
+- [ ] Speed up `count_pairs`/`merge` — currently O(n) full rescans per merge
+  step; a priority queue + incremental updates (as in minbpe's "fast"
+  variant) would make large-corpus training much faster.
+- [ ] Switch the model file format to something more interoperable (e.g.
+  JSON) so a Python script could load the same vocab/merges.
+- [ ] `Tokenizer::load` trusts the file blindly (no bounds/order checks on
+  `a`/`b`/`id`) — a corrupt or hand-edited model file can silently produce
+  garbage vocab entries instead of a clean error. Add validation.
+- [ ] Consider pybind11 bindings once the C++ API stabilizes.
+
 ## 2026-12-12
 
 First working version:
