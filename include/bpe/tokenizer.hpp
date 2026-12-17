@@ -136,6 +136,12 @@ public:
         }
     }
 
+    // Loads a model previously written by save(). Throws std::runtime_error
+    // on anything that doesn't look like a clean "bpe v1" merge list: a
+    // malformed line, a merge id that isn't the next consecutive id after
+    // 256, or a pair that references a token id not yet defined. Without
+    // these checks a corrupt or hand-edited file would silently produce a
+    // garbage vocab instead of a clear error.
     void load(const std::string& path) {
         std::ifstream in(path);
         if (!in) throw std::runtime_error("could not open file for reading: " + path);
@@ -150,10 +156,25 @@ public:
         for (int i = 0; i < 256; ++i) vocab_[i] = std::string(1, static_cast<char>(i));
 
         int a, b, id;
+        int expected_id = 256;
         while (in >> a >> b >> id) {
+            if (id != expected_id) {
+                throw std::runtime_error(
+                    "corrupt model file: expected merge id " + std::to_string(expected_id) +
+                    " but got " + std::to_string(id));
+            }
+            if (a < 0 || a >= id || b < 0 || b >= id) {
+                throw std::runtime_error(
+                    "corrupt model file: merge (" + std::to_string(a) + ", " + std::to_string(b) +
+                    ") references a token id not yet defined at id " + std::to_string(id));
+            }
             Pair p{a, b};
             merges_[p] = id;
             vocab_[id] = vocab_[a] + vocab_[b];
+            ++expected_id;
+        }
+        if (in.fail() && !in.eof()) {
+            throw std::runtime_error("corrupt model file: malformed merge line, expected 'a b id'");
         }
     }
 
